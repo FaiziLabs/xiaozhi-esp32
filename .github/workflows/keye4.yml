@@ -1,0 +1,24 @@
+name: Keye build 4
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: 78/xiaozhi-esp32
+          ref: v1.6.2
+      - name: Apply Keye patch
+        run: |
+          echo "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" | base64 -d | gunzip > /tmp/patch_keye.py
+          python3 /tmp/patch_keye.py
+          git diff --stat
+      - uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.4.1
+          target: esp32s3
+          command: idf.py build && idf.py merge-bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keye-firmware
+          path: build/merged-binary.bin
